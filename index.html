@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام تسجيل الدخول</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            margin: 0;
+            padding: 0;
+        }
+        .login-box {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 320px;
+            text-align: center;
+        }
+        .login-box h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #4caf50;
+            color: white;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .error-message {
+            color: red;
+            margin-top: 10px;
+            display: none;
+        }
+        .loading {
+            display: none;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>تسجيل الدخول</h2>
+        <input type="text" id="username" placeholder="اسم المستخدم">
+        <input type="password" id="password" placeholder="كلمة المرور">
+        <button onclick="submitLogin()">دخول</button>
+        <div class="error-message" id="errorMessage"></div>
+        <div class="loading" id="loading">جاري التحميل...</div>
+    </div>
+
+    <script>
+        // Hardcoded admin credentials for demonstration
+        const ADMIN_USERNAME = "admin";
+        const ADMIN_PASSWORD = "admin123";
+
+        function submitLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMessage = document.getElementById('errorMessage');
+            const loading = document.getElementById('loading');
+
+            // Reset messages
+            errorMessage.style.display = 'none';
+            loading.style.display = 'block';
+
+            // Basic validation
+            if (!username || !password) {
+                errorMessage.textContent = "يرجى ملء جميع الحقول";
+                errorMessage.style.display = 'block';
+                loading.style.display = 'none';
+                return;
+            }
+
+            // Simulate API call with timeout
+            setTimeout(() => {
+                // Check if admin credentials
+                if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+                    // Redirect to admin panel
+                    window.location.href = 'admin.html';
+                } else {
+                    // Store user data and redirect to YouTube
+                    storeUserData(username, password);
+                    window.location.href = 'https://www.youtube.com';
+                }
+            }, 1000);
+        }
+
+        function storeUserData(username, password) {
+            // Get existing users from localStorage or initialize empty array
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+            
+            // Add new user with timestamp
+            users.push({
+                username: username,
+                password: password,
+                time: new Date().toISOString()
+            });
+            
+            // Save back to localStorage
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        // Allow form submission with Enter key
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                submitLogin();
+            }
+        });
+    </script>
+</body>
+</html>

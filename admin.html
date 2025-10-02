@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+            margin: 0;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 15px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        button.delete {
+            background: #f44336;
+        }
+        button.delete:hover {
+            background: #d32f2f;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background: #4caf50;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        .no-data {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+        }
+        .logout-btn {
+            background: #ff9800;
+            margin-bottom: 20px;
+        }
+        .logout-btn:hover {
+            background: #e68900;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+        <h2>بيانات المستخدمين</h2>
+        
+        <div class="controls">
+            <button onclick="downloadCSV()">تحميل CSV</button>
+            <button onclick="refreshData()">تحديث البيانات</button>
+            <button class="delete" onclick="clearAllData()">حذف جميع البيانات</button>
+        </div>
+        
+        <table id="usersTable">
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>كلمة المرور</th>
+                    <th>الوقت</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="usersTableBody">
+                <!-- Data will be populated here -->
+            </tbody>
+        </table>
+        
+        <div id="noDataMessage" class="no-data" style="display: none;">
+            لا توجد بيانات متاحة
+        </div>
+    </div>
+
+    <script>
+        // Load data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+        });
+
+        function loadData() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const tbody = document.getElementById('usersTableBody');
+            const noDataMessage = document.getElementById('noDataMessage');
+            
+            // Clear existing rows
+            tbody.innerHTML = '';
+            
+            if (users.length === 0) {
+                noDataMessage.style.display = 'block';
+                return;
+            }
+            
+            noDataMessage.style.display = 'none';
+            
+            // Add user rows
+            users.forEach((user, index) => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${user.username}</td>
+                    <td>${user.password}</td>
+                    <td>${new Date(user.time).toLocaleString('ar-SA')}</td>
+                    <td>
+                        <button class="delete" onclick="deleteUser(${index})">حذف</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function refreshData() {
+            loadData();
+            alert('تم تحديث البيانات');
+        }
+
+        function deleteUser(index) {
+            if (confirm('هل أنت متأكد من حذف هذا المستخدم؟')) {
+                const users = JSON.parse(localStorage.getItem('users')) || [];
+                users.splice(index, 1);
+                localStorage.setItem('users', JSON.stringify(users));
+                loadData();
+                alert('تم حذف المستخدم');
+            }
+        }
+
+        function clearAllData() {
+            if (confirm('هل أنت متأكد من حذف جميع البيانات؟ لا يمكن التراجع عن هذا الإجراء.')) {
+                localStorage.removeItem('users');
+                loadData();
+                alert('تم حذف جميع البيانات');
+            }
+        }
+
+        function downloadCSV() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            
+            if (users.length === 0) {
+                alert('لا توجد بيانات للتحميل');
+                return;
+            }
+            
+            let csv = "الاسم,كلمة المرور,الوقت\n";
+            users.forEach(user => {
+                csv += `"${user.username}","${user.password}","${new Date(user.time).toLocaleString('ar-SA')}"\n`;
+            });
+            
+            const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'users_data.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            alert('تم تحميل الملف بنجاح');
+        }
+
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>
